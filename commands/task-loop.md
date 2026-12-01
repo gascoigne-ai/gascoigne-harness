@@ -1,6 +1,6 @@
 ---
 description: Run the task queue (.harness/tasks) with one subagent per task
-argument-hint: "[--dry-run | --lint | --once | task-name]"
+argument-hint: "[--dry-run | --lint | --once | --jobs N | task-name]"
 ---
 
 Invoke the `task-loop` skill (`.harness/skills/task-loop/SKILL.md`) with these arguments: $ARGUMENTS

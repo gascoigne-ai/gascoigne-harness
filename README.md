@@ -57,8 +57,12 @@ work. A done task is deleted by the loop (git keeps it); open ideas live in `.ha
 | `depends_on` | task names; eligible once their files are gone from the checkout (merged) |
 
 Run the queue from an agent session with the `task-loop` skill: `/task-loop`, `/task-loop --dry-run`,
-`/task-loop --lint`, `/task-loop --once`, `/task-loop <task-name>`. The orchestrator agent starts subagents
+`/task-loop --lint`, `/task-loop --once`, `/task-loop --jobs N`, `/task-loop <task-name>`. The orchestrator agent starts subagents
 inside the session, so they use its tool approvals. No shell loop, no headless `claude -p`.
+
+Eligible tasks with disjoint `scope` run in **parallel waves** (`--jobs N`, default 3; `--jobs 1` is
+sequential). Gates run per task at once; merging is one task at a time, each rebased onto the moved base
+and re-checked.
 
 **Each task runs in its own worktree** on branch `loop/NNN-slug` (`scripts/wt`); the invoking checkout is
 never touched.
