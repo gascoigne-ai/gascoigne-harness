@@ -32,6 +32,18 @@ A repo's own `.harness/rules.md` adds to these; it never weakens them. Breaking 
 - Never skip or delete a failing test, loosen an assertion to pass, or silence a linter without the
   user's approval.
 
+## Resource limits
+A test or check run must not take the developer's machine down (a Go test once grew to 31 GB and
+ten cores). Every run of Go tests, by hand, in a script or by an agent, sets limits first:
+- `GOMEMLIMIT=3GiB` (a soft cap on the Go heap: it makes the collector work harder, it does not stop
+  memory that cgo, a GPU driver or a shared library allocates), `GOFLAGS=-p=2` (at most two packages
+  at once) and `-parallel=4` for tests. Raise a limit for one run only with a reason in the report.
+- A hard cap for a run that loads native code or a software GPU driver: `systemd-run --user --scope
+  -p MemoryMax=12G -p CPUQuota=400%` (or `ulimit -v`), and always `-timeout` (at most `5m` for one package).
+- Run the whole `make check` only when the change needs it; before that run the packages you touched,
+  one at a time, and watch `ps`/`free` on the first run of a test never run before.
+- A test that passes only with more than these limits is a bug to report, not a limit to raise.
+
 ## Working
 - Queued tasks (`.harness/tasks/`) are run by the `task-loop` skill: an orchestrator agent starts one
   subagent per task and checks scope, test and verify itself. Do not run tasks by hand-built shell
